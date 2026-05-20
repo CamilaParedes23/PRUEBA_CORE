@@ -1,0 +1,45 @@
+package com.banquito.core.security.controller;
+
+import com.banquito.core.security.enums.EstadoCredencialWebEnum;
+import com.banquito.core.security.enums.EstadoUsuarioCoreEnum;
+import com.banquito.core.security.enums.RolUsuarioCoreEnum;
+import com.banquito.core.security.service.CredencialWebService;
+import com.banquito.core.security.service.UsuarioCoreService;
+import com.banquito.core.shared.response.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/core")
+@RequiredArgsConstructor
+public class SecurityController {
+    private final UsuarioCoreService usuarioCoreService;
+    private final CredencialWebService credencialWebService;
+    
+    @GetMapping("/usuarios-core/username/{username}")
+    public ApiResponse<?> obtenerUsuarioCore(@PathVariable String username) {
+        return ApiResponse.ok("Usuario core obtenido", usuarioCoreService.obtenerPorUsername(username));
+    }
+    
+    @GetMapping("/credenciales-web/{username}")
+    public ApiResponse<?> obtenerCredencialWeb(@PathVariable String username) {
+        return ApiResponse.ok("Credencial web obtenida", credencialWebService.obtenerPorUsername(username));
+    }
+    
+    @GetMapping("/usuarios-core/username/{username}/validacion")
+    public ApiResponse<?> validarUsuarioCore(
+            @PathVariable String username,
+            @RequestParam RolUsuarioCoreEnum rol,
+            @RequestParam EstadoUsuarioCoreEnum estado) {
+        boolean esValido = usuarioCoreService.validarRolYEstado(username, rol, estado);
+        return ApiResponse.ok("Validación completada", esValido);
+    }
+    
+    @GetMapping("/credenciales-web/{username}/validacion")
+    public ApiResponse<?> validarCredencialWeb(
+            @PathVariable String username,
+            @RequestParam EstadoCredencialWebEnum estado) {
+        boolean esValido = credencialWebService.validarEstado(username, estado);
+        return ApiResponse.ok("Validación completada", esValido);
+    }
+}
